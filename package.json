@@ -1,0 +1,22 @@
+{
+  "name": "turncoat-game",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.js test/*.test.ts",
+    "typecheck": "tsc -p tsconfig.json && tsc -p src/client/tsconfig.json",
+    "build": "vite build && vite build -c vite.server.config.ts",
+    "preview": "vite build --mode preview && node dev/preview.ts"
+  },
+  "dependencies": {
+    "@devvit/web": "0.15.3"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.5",
+    "devvit": "0.15.3",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.8"
+  },
+  "license": "MIT",
+  "version": "0.0.0"
+}

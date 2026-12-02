@@ -1,0 +1,539 @@
+/* Turncoat: a dark vault lit by warm lanterns. Modern chrome: soft surfaces, pill controls, top-down tokens. Tokens: light first, dark below. */
+:root {
+  --page: #EEF1F7; --page-glow: rgba(245, 181, 63, .16); --floor: #F6F7F9; --surface: #FFFFFF; --surface-2: #F2F4F9; --grid: #DCE2EB;
+  --line: rgba(15, 23, 42, .10); --line-2: rgba(15, 23, 42, .18);
+  --wall: #1B2A4A; --wall-hatch: #F6F7F9; --wall-hatch-op: .55; --wall-edge: #1B2A4A; --shadow: #D5DBE5;
+  --wall-depth: #0F1A30; --wall-hi: #3A4D75;
+  --vig-0: #FFFFFF; --vig-1: #EEF1F6;
+  --text: #0F172A; --muted: #56627C; --lamp: #F5B53F; --lamp-hi: #FFD47A; --lamp-line: #9A5B00;
+  --beam-fill: rgba(245, 181, 63, .42); --glow-blend: multiply;
+  --brass: #D9A441; --brass-dk: #6E4A0E; --btn-ink: #1A1203; --guide-ink: #6E4A0E;
+  --tok: #18213A; --tok-ink: #FFF4DA; --echo-ring: #B9C3DA; --danger: #E5484D;
+  --elev: 0 1px 2px rgba(15, 23, 42, .06), 0 4px 14px -6px rgba(15, 23, 42, .14);
+  --board-shadow: 0 18px 40px -18px rgba(15, 23, 42, .35);
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --page: #0A0F1D; --page-glow: rgba(245, 181, 63, .10); --floor: #15213A; --surface: #131A2C; --surface-2: #1A2238; --grid: #22314F;
+    --line: rgba(255, 255, 255, .07); --line-2: rgba(255, 255, 255, .14);
+    --wall: #33466E; --wall-hatch: #A9B3C7; --wall-hatch-op: .35; --wall-edge: #6F80A6; --shadow: #0A101C;
+    --wall-depth: #0A101C; --wall-hi: #4A5F8C;
+    --vig-0: #1B2948; --vig-1: #111B30;
+    --text: #F1EEE6; --muted: #97A2BC; --lamp-line: #F5B53F; --guide-ink: #E9BE62;
+    --beam-fill: rgba(245, 181, 63, .26); --glow-blend: screen;
+    --tok: #0D1324; --echo-ring: #DDE3F2; --danger: #FF6B6B;
+    --elev: 0 1px 0 rgba(255, 255, 255, .04) inset, 0 6px 18px -8px rgba(0, 0, 0, .6);
+    --board-shadow: 0 22px 50px -20px rgba(0, 0, 0, .8);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --page: #0A0F1D; --page-glow: rgba(245, 181, 63, .10); --floor: #15213A; --surface: #131A2C; --surface-2: #1A2238; --grid: #22314F;
+  --line: rgba(255, 255, 255, .07); --line-2: rgba(255, 255, 255, .14);
+  --wall: #33466E; --wall-hatch: #A9B3C7; --wall-hatch-op: .35; --wall-edge: #6F80A6; --shadow: #0A101C;
+  --wall-depth: #0A101C; --wall-hi: #4A5F8C;
+  --vig-0: #1B2948; --vig-1: #111B30;
+  --text: #F1EEE6; --muted: #97A2BC; --lamp-line: #F5B53F; --guide-ink: #E9BE62;
+  --beam-fill: rgba(245, 181, 63, .26); --glow-blend: screen;
+  --tok: #0D1324; --echo-ring: #DDE3F2; --danger: #FF6B6B;
+  --elev: 0 1px 0 rgba(255, 255, 255, .04) inset, 0 6px 18px -8px rgba(0, 0, 0, .6);
+  --board-shadow: 0 22px 50px -20px rgba(0, 0, 0, .8);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: radial-gradient(120% 55% at 50% -12%, var(--page-glow), transparent 62%), var(--page); color: var(--text);
+  font: 450 16px/1.3 "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-feature-settings: "cv11", "ss01"; -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent; overflow: hidden;
+}
+.app {
+  /* the vertical space the first screen and play need besides the board (header, strip, rule line, chips,
+     button, footer); a twist day swaps the strip for a two-line twist rule */
+  /* +18 px (review round 6): the footer's second line, "New vault every day · Play yesterday" */
+  --chrome: 252px;
+  /* a quiet twist day shows the strip ("No echoes yet") above the twist rule: 26 px more (review round 4) */
+  --chrome-q: 0px;
+  --board: min(336px, calc(100vw - 24px), calc(100vh - var(--chrome) - var(--chrome-q)));
+  --mini: min(252px, calc(100vw - 24px), calc(100vh - 346px));
+  max-width: 720px; height: 100vh; height: 100dvh; margin: 0 auto; padding: 6px 12px 8px;
+  display: flex; flex-direction: column; gap: 4px; overflow: hidden;
+}
+.app.has-twist { --chrome: 264px; }
+.app.door-top { --chrome: 260px; }
+.app.door-top.has-twist { --chrome: 272px; }
+.app.door-top .board-wrap { margin-top: 8px; }
+h1, h2, p { margin: 0; }
+button { font: inherit; color: inherit; }
+
+/* header: the wordmark and the day ("#12 · Thu") */
+.top { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
+.brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.logo { width: 28px; height: 28px; flex: none; }
+.logo-bg { fill: var(--tok); }
+.logo-fan { fill: var(--lamp); opacity: .9; }
+.logo-tok { fill: #F7F3EA; }
+.brand h1 { font-size: 21px; font-weight: 800; letter-spacing: -.02em; }
+.day {
+  font-size: 12.5px; font-weight: 650; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums;
+  padding: 3px 9px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--line);
+}
+.day:empty { display: none; }
+@media (max-width: 400px) { .app.archive-day .logo { display: none; } }
+.top-btns { display: flex; gap: 4px; flex: none; }
+.help-btn svg { stroke-width: 2.2; }
+.icon-btn {
+  width: 44px; height: 44px; border-radius: 999px; border: 0; background: transparent;
+  display: grid; place-items: center; cursor: pointer; position: relative;
+}
+.icon-btn::before { content: ""; position: absolute; inset: 4px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--line); transition: background 120ms; }
+.icon-btn:hover::before { background: var(--surface); }
+.icon-btn svg { position: relative; width: 20px; height: 20px; fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.icon-btn .spk { fill: var(--muted); }
+.icon-btn .wave { display: none; }
+.icon-btn.on .wave { display: inline; }
+.icon-btn.on .off { display: none; }
+.icon-btn:focus-visible, .btn:focus-visible, .cell:focus-visible, .emb-btn:focus-visible, .line-btn:focus-visible { outline: 2.5px solid var(--lamp); outline-offset: 2px; }
+
+.strip {
+  font-size: 14px; font-weight: 600; color: var(--muted); min-height: 22px; line-height: 22px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums;
+}
+.strip.personal { color: var(--text); }
+.strip.goal { color: var(--text); text-align: center; font-weight: 650; letter-spacing: .01em; }
+.strip.personal.yline { color: var(--muted); font-weight: 450; }
+.strip.dark { color: var(--muted); }
+.strip .badge { width: 16px; height: 16px; vertical-align: -3px; margin-left: 3px; }
+.twist { font-size: 13.5px; line-height: 17px; color: var(--muted); text-align: center; text-wrap: balance; }
+.twist b { color: var(--lamp-line); font-weight: 750; }
+.twist-top { display: none; min-height: 34px; }
+.app.has-twist[data-screen="attract"] .strip { display: none; }
+.app.has-twist.quiet[data-screen="attract"] .strip { display: block; }
+.app.has-twist.quiet { --chrome-q: 26px; }
+.app.has-twist[data-screen="attract"] .twist-top:not([hidden]) { display: block; }
+.rule { font-size: 15.5px; font-weight: 600; text-align: center; line-height: 21px; letter-spacing: -.005em; }
+.rule-top { display: none; }
+[data-screen="attract"] .rule-top, [data-screen="loading"] .rule-top { display: block; }
+.rule-side, .side .twist { display: none; }
+
+/* stage: board + side column */
+.stage { display: flex; flex-direction: column; align-items: center; gap: 6px; min-height: 0; }
+.board-wrap { position: relative; width: var(--board); height: var(--board); flex: none; border-radius: 8px; box-shadow: var(--board-shadow); }
+.board-svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.cells {
+  position: absolute; inset: calc(var(--board) * 2 / 340); display: grid;
+  grid-template-columns: repeat(7, 1fr); grid-template-rows: repeat(7, 1fr); pointer-events: none;
+}
+[data-screen="play"] .cells { pointer-events: auto; }
+.cell { background: transparent; border: 0; padding: 0; margin: 0; cursor: default; border-radius: 2px; }
+.cell.opt { cursor: pointer; }
+.skeleton { display: none; position: absolute; inset: 0; border: 1px solid var(--line-2); border-radius: 14px; background: var(--surface-2); }
+[data-screen="loading"] .skeleton { display: block; }
+
+/* at least 336 px (the app's width at 360) even when a short viewport shrinks the board */
+.side { width: max(var(--board), min(100%, 336px)); display: flex; flex-direction: column; gap: 6px; }
+/* 360 px: three chips side by side; a handle (up to 20 characters) wraps to a second line instead of truncating */
+.legend { list-style: none; margin: 0; padding: 0; display: flex; gap: 4px; min-height: 36px; }
+.chip {
+  flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 4px; padding: 2px 6px 2px 3px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 999px; font-size: 13.5px; font-weight: 600;
+  box-shadow: var(--elev);
+}
+.chip .ico { position: relative; width: 16px; height: 24px; flex: none; margin-left: 2px; }
+.chip .ico > svg:first-child { width: 16px; height: 24px; display: block; }
+.chip .tx { min-width: 0; display: flex; flex-direction: column; }
+/* one line, cut with an ellipsis; handles carry non-breaking hyphens (round 3: "demo-/wren" at 320 px) */
+.chip .nm {
+  min-width: 0; line-height: 16px; letter-spacing: -.02em; overflow-wrap: normal; word-break: normal;
+  overflow: hidden; text-overflow: ellipsis;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2;
+}
+.chip.tapped .nm { -webkit-line-clamp: 1; line-clamp: 1; white-space: nowrap; }
+/* four guards at 360 px: smaller type, names wrap (at a hyphen, or anywhere for a long handle) onto two lines */
+.legend.four .chip { gap: 3px; padding: 2px 4px 2px 2px; font-size: 12.5px; }
+.legend.four .chip .nm { line-height: 14.5px; overflow-wrap: anywhere; }
+.chip .lp { line-height: 16px; color: var(--text); font-weight: 700; white-space: nowrap; letter-spacing: -.02em; }
+.chip.tapped { outline: 2px solid var(--line-2); outline-offset: -1px; }
+.chip.captain .ico { margin-right: 1px; }
+/* the Captain badge sits on the figure's body (the head and its letter stay clear), not over the handle */
+.chip .badge { position: absolute; right: -4px; bottom: -4px; width: 14px; height: 14px; }
+.chip.saw { outline: 2px solid var(--danger); outline-offset: -1px; }
+.emb { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+/* the calling-card emblem on a chip: 700 px only (at 360 px the handle needs the room) */
+.chip-emb { display: none; width: 16px; height: 16px; flex: none; margin-left: auto; color: var(--muted); }
+
+.sub { font-size: 14px; color: var(--muted); text-align: center; font-variant-numeric: tabular-nums; }
+.yday { display: none; font-weight: 450; }
+.by { font-size: 14px; color: var(--muted); text-align: center; line-height: 18px; }
+
+/* the status line under the board (never over it): the first-run hint, the tick line, the spotted bubble, the stuck
+   help. A fixed two-line box (round 3: lines were cut with an ellipsis at 360 px), so nothing below it moves. */
+.status-box { display: none; height: 40px; flex: none; align-items: center; justify-content: center; position: relative; }
+/* the tick line as a stat bar: Tick, Caught, Par (the text stays for screen readers) */
+.hud { display: none; width: 100%; height: 40px; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.status-box.show-hud .hud { display: grid; }
+.status-box.show-hud .status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.stat {
+  display: flex; align-items: center; justify-content: center; gap: 7px; border-radius: 12px;
+  background: var(--surface); border: 1px solid var(--line); box-shadow: var(--elev);
+}
+.stat .k { font-size: 11px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); }
+.stat .v { font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+.stat.over .v { color: var(--lamp-line); }
+.stat.warn .v { color: var(--danger); }
+[data-screen="play"] .status-box, [data-screen="submitting"] .status-box { display: flex; }
+.status {
+  font-size: 16px; font-weight: 650; text-align: center; line-height: 20px; max-height: 40px; max-width: 100%;
+  font-variant-numeric: tabular-nums; white-space: pre-line; text-wrap: balance; overflow: hidden;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2;
+}
+.status.hint { font-size: 14px; font-weight: 600; line-height: 18px; }
+.status.help { font-size: 15px; font-weight: 650; }
+.status.bubble {
+  display: block; position: relative; overflow: visible; max-width: 100%; width: fit-content; max-height: none;
+  background: var(--surface); border: 1.5px solid var(--danger); border-radius: 12px; box-shadow: var(--elev);
+  font-size: 14px; font-weight: 600; line-height: 17px; padding: 3px 12px;
+  white-space: pre-line; animation: fadein 160ms var(--ease);
+}
+/* the 8 px tail points down at the guard's legend chip */
+.status.bubble::before, .status.bubble::after {
+  content: ""; position: absolute; left: var(--tail-x, 50%); width: 0; height: 0; border: solid transparent;
+}
+.status.bubble::before { top: 100%; margin-left: -8px; border-width: 8px 8px 0; border-top-color: var(--danger); }
+.status.bubble::after { top: 100%; margin-left: -6px; margin-top: -1px; border-width: 6.5px 6px 0; border-top-color: var(--surface); }
+@keyframes fadein { from { opacity: 0; } }
+.err { display: flex; gap: 8px; align-items: flex-start; justify-content: center; font-weight: 600; line-height: 21px; }
+.err svg { width: 21px; height: 21px; fill: none; stroke: var(--text); stroke-width: 2; stroke-linejoin: round; flex: none; }
+
+/* buttons: one filled lamp button per screen */
+.btn {
+  min-height: 44px; border-radius: 14px; border: 1px solid var(--line-2); background: var(--surface);
+  font-size: 15.5px; font-weight: 650; padding: 0 14px; cursor: pointer; box-shadow: var(--elev);
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px; letter-spacing: -.005em;
+  transition: transform 90ms var(--ease), background 120ms;
+}
+.btn:hover { background: var(--surface-2); }
+.btn:active { transform: scale(.97); }
+.btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; flex: none; opacity: .8; }
+.btn:disabled { color: var(--muted); cursor: default; box-shadow: none; opacity: .7; }
+.btn.wait { opacity: .55; cursor: default; }
+/* waiting would be seen: the same ✕ as on the board */
+#wait.unsafe::after { content: "✕"; color: var(--lamp-line); font-weight: 800; margin-left: -2px; }
+/* stuck with no way out: Undo is the way, it pulses */
+.btn.primary {
+  background: linear-gradient(180deg, var(--lamp-hi), var(--lamp)); color: var(--btn-ink); border: 0; min-height: 48px; width: 100%;
+  font-weight: 750; font-size: 16.5px; box-shadow: 0 1px 0 rgba(255, 255, 255, .55) inset, 0 10px 24px -10px rgba(245, 160, 40, .75);
+}
+.btn.primary:hover { filter: brightness(1.04); background: linear-gradient(180deg, var(--lamp-hi), var(--lamp)); }
+.btn.primary:disabled { color: #3D3420; }
+.link-btn { border: 0; background: none; text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 3px; font-weight: 650; align-self: center; }
+.controls { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.app.cta #breakIn { animation: cta 260ms var(--ease) 2 alternate; }
+@keyframes cta { to { transform: scale(1.03); } }
+
+/* screens */
+.attract-ui, .play-ui, .loading-ui, .error-ui, .end { display: none; }
+[data-screen="attract"] .attract-ui, [data-screen="loading"] .loading-ui, [data-screen="error"] .error-ui { display: flex; flex-direction: column; gap: 6px; }
+[data-screen="play"] .play-ui, [data-screen="submitting"] .play-ui { display: flex; flex-direction: column; gap: 6px; }
+[data-screen="end"] .end { display: flex; flex-direction: column; gap: 4px; }
+[data-screen="end"] .stage, [data-screen="end"] .strip { display: none; }
+[data-screen="submitting"] .controls { visibility: hidden; }
+[data-screen="error"] .legend { display: none; }
+[hidden] { display: none !important; }
+
+/* end card (critique §5): result, how it adds up, rank, replay, spotted line, Post, disclosure, secondary row */
+.end.rise { animation: rise 240ms var(--ease) both; }
+@keyframes rise { from { transform: translateY(16px); opacity: 0; } }
+.end-head { text-align: center; }
+.end-head h2 { font-size: 27px; font-weight: 800; line-height: 32px; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.end-sub { font-size: 16px; font-weight: 450; color: var(--muted); line-height: 21px; font-variant-numeric: tabular-nums; }
+.end-sub b { font-weight: 800; color: var(--lamp-line); }
+.end-sub .over { white-space: nowrap; font-weight: 700; color: var(--muted); }
+.rank { font-size: 13.5px; font-weight: 650; line-height: 18px; color: var(--muted); }
+.end-body { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.end-main { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 100%; }
+.mini-wrap { width: var(--mini); height: var(--mini); cursor: pointer; flex: none; }
+.end-side { width: min(100%, 360px); display: flex; flex-direction: column; gap: 4px; }
+.payoff { font-size: 16px; font-weight: 500; text-align: center; min-height: 42px; line-height: 21px; text-wrap: balance; display: flex; align-items: center; justify-content: center; }
+.payoff:not(.shown) { color: var(--muted); }
+#postEcho { white-space: nowrap; }
+.disclosure { font-size: 14px; color: var(--muted); text-align: center; line-height: 18px; margin-bottom: 2px; text-wrap: balance; }
+.end .row { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; }
+.post-row { display: flex; gap: 6px; }
+.post-row #postEcho { flex: 1; width: auto; min-width: 0; }
+.post-row #cancelPick { flex: none; padding: 0 14px; }
+/* "Tap again to delete your echo": armed for 4 s */
+#removeEcho.confirm { border: 2px solid var(--danger); color: var(--danger); font-weight: 750; }
+.end .row .btn { font-size: 14.5px; font-weight: 650; padding: 0 4px; min-height: 44px; }
+.countdown { line-height: 18px; margin-bottom: 12px; }
+.sub .state-emb, .state-emb { width: 16px; height: 16px; vertical-align: -3px; margin-right: 4px; }
+.end.picking .mini-wrap, .end.picking .payoff, .end.picking .rank, .end.picking .end-sub { display: none; }
+
+/* the calling-card picker: 8 emblems in a row, 12 lines in 2 columns × 6 rows, a preview; every button 44 px tall */
+.picker { display: flex; flex-direction: column; gap: 4px; width: min(100%, 336px); }
+.emblems { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; }
+.emb-btn {
+  height: 44px; min-width: 0; padding: 8px 4px; border-radius: 12px; border: 1px solid var(--line-2); background: var(--surface);
+  color: var(--text); cursor: pointer; box-shadow: var(--elev);
+}
+.emb-btn .emb { width: 100%; height: 100%; display: block; }
+.emb-btn.on { background: linear-gradient(180deg, var(--lamp-hi), var(--lamp)); color: var(--btn-ink); border-color: transparent; box-shadow: 0 0 0 2px var(--lamp), 0 8px 18px -10px rgba(245, 160, 40, .8); }
+.lines { display: grid; grid-template-columns: 1fr 1fr; gap: 3px 4px; }
+.line-btn {
+  min-height: 44px; padding: 1px 6px; border-radius: 12px; border: 1px solid var(--line-2); background: var(--surface);
+  font-size: 13.5px; font-weight: 600; line-height: 15px; cursor: pointer; text-align: center; box-shadow: var(--elev);
+}
+.line-btn.on { background: linear-gradient(180deg, var(--lamp-hi), var(--lamp)); color: var(--btn-ink); border-color: transparent; }
+.card-preview { font-size: 15px; line-height: 20px; text-align: center; display: flex; gap: 6px; align-items: center; justify-content: center; }
+.card-preview span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.prev-emb { width: 20px; height: 20px; flex: none; }
+
+/* the board drawing */
+.vig0 { stop-color: var(--vig-0); }
+.vig1 { stop-color: var(--vig-1); }
+.tile { fill: none; stroke: var(--grid); stroke-width: 1; }
+.door-floor { fill: var(--shadow); }
+.p-wall { fill: var(--wall); }
+.p-wall-line { stroke: var(--wall-hatch); stroke-width: 1.5; opacity: var(--wall-hatch-op); }
+.wall-depth { fill: var(--wall-depth); }
+.wall-hi { stroke: var(--wall-hi); stroke-width: 1; fill: none; }
+.wall-edge { stroke: var(--wall-edge); stroke-width: 2; fill: none; }
+.offline .wall, .offline .wall-depth, .offline .wall-hi, .offline .wall-edge { opacity: .3; }
+.frame { fill: none; stroke: var(--line-2); stroke-width: 2; }
+.door-arch { fill: none; stroke: var(--muted); stroke-width: 2.5; transition: stroke 200ms; transform-box: fill-box; transform-origin: left center; }
+.door-arch.open { stroke: var(--brass); stroke-width: 3.5; }
+.door-arch.swing { animation: swing 180ms var(--ease) forwards; }
+@keyframes swing { to { transform: scaleX(0); } }
+.gem-halo { fill: none; stroke: var(--floor); stroke-width: 5; stroke-linejoin: round; }
+.gem { transition: opacity 220ms var(--ease); }
+/* round 7: the gem stayed drawn after pickup (a later glint restarted its scale). Taken = gone, after the pickup pop */
+.gem.taken { opacity: 0; transition-delay: 200ms; }
+.gem .gem-body { transform-box: fill-box; transform-origin: center; }
+.gem.pickup .gem-body { animation: pickup 220ms var(--ease) forwards; }
+@keyframes pickup { 40% { transform: scale(1.2); } 100% { transform: scale(0); } }
+.gem.glint .gem-body { animation: glint 600ms var(--ease) 1; }
+@keyframes glint { 50% { transform: scale(1.18); } }
+.sparkle { fill: #FFF6DD; stroke: #D9A441; stroke-width: .6; transform-box: fill-box; transform-origin: center; transform: scale(0); }
+.sparkle.on { animation: sparkle 280ms ease-out 1; }
+@keyframes sparkle { 50% { transform: scale(1); } 100% { transform: scale(0); } }
+/* one light language: next-step light only; a lamp wash, a 45° hatch (reads without colour) and a 2 px edge */
+.beam { fill: var(--beam-fill); }
+.p-lit-line { stroke: var(--lamp-line); stroke-width: 1.4; opacity: .55; }
+.lit-edge { stroke: var(--lamp); stroke-width: 2; fill: none; }
+/* the radial glow on each lantern: static in play; a slow flicker on the first screen and the end card only */
+.glow { mix-blend-mode: var(--glow-blend); pointer-events: none; transition: transform 140ms var(--ease) 30ms; }
+.glow.off { visibility: hidden; }
+[data-screen="attract"] .glow, [data-screen="end"] .glow, [data-screen="error"] .glow { animation: flicker 2.4s ease-in-out infinite alternate; }
+@keyframes flicker { from { opacity: .85; } to { opacity: 1; } }
+.f-echo > * { fill: var(--floor); stroke: var(--muted); stroke-width: 2; stroke-dasharray: 4 3; }
+.f-night > * { fill: var(--surface); stroke: var(--brass-dk); stroke-width: 2; }
+:root:not([data-theme="light"]) .f-night > * { stroke: var(--brass); }
+.brim { stroke: var(--brass-dk); stroke-width: 2.5; }
+.f-cap > * { fill: none; stroke: var(--brass-dk); stroke-width: 1.5; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .f-cap > *, :root:not([data-theme="light"]) .brim { stroke: var(--brass); } }
+:root[data-theme="dark"] .f-cap > *, :root[data-theme="dark"] .brim, :root[data-theme="dark"] .f-night > * { stroke: var(--brass); }
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .f-night > * { stroke: var(--brass-dk); } }
+:root[data-theme="light"] .f-night > * { stroke: var(--brass-dk); }
+.f-letter { font: 700 14px system-ui, sans-serif; text-anchor: middle; fill: var(--text); }
+.lamp { fill: var(--lamp); stroke: var(--brass-dk); stroke-width: 1; }
+.lamp-back { opacity: .75; }
+.f-player > * { fill: var(--text); }
+.gem-in { fill: #D9A441; stroke: #6E4A0E; stroke-width: 1.5; }
+.f-ghost > * { fill: none; stroke: var(--muted); stroke-width: 2.2; stroke-dasharray: 1 3.5; stroke-linecap: round; }
+.ghost { opacity: .85; }
+.ghost.caught { opacity: .3; transition: opacity 280ms, transform 140ms var(--ease); }
+.f-you > * { fill: var(--floor); stroke: var(--text); stroke-width: 2.2; stroke-dasharray: 4 3; }
+/* guards waiting at the door: "in 3" */
+.pill { fill: var(--surface); stroke: var(--muted); stroke-width: 1.5; }
+.pill-text { font: 700 14px system-ui, sans-serif; fill: var(--text); text-anchor: middle; dominant-baseline: central; font-variant-numeric: tabular-nums; }
+.pill-text.pill-side { font-size: 12px; letter-spacing: -.2px; }
+/* move marks: ring + chevron = safe step, ring around you = safe wait, ✕ on a floor disc = seen */
+.mk-ring { fill: none; stroke: var(--text); stroke-width: 2; opacity: .8; }
+.mk-ring-halo { fill: none; stroke: var(--floor); stroke-width: 6; opacity: .75; }
+.mk-chev { fill: none; stroke: var(--text); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; opacity: .85; }
+.mk-disc { fill: var(--floor); opacity: .92; }
+/* a dead end (round 7): safe now, no way out after. Dashed and dimmed, a bar instead of the chevron */
+.mk-dead .mk-ring { stroke-dasharray: 5 4; stroke-width: 3; }
+.mk-outer { stroke-width: 1.75; }
+.mk-bar { fill: none; stroke: var(--text); stroke-width: 3; stroke-linecap: round; }
+/* the stuck help: the safe way out is a still gold disc with a dark arrow (a pulsing lamp-coloured
+   ring read as danger; lamp colour means light). Named in the how-to and the status line. */
+.mk-hint .mk-ring { fill: var(--brass); stroke: var(--brass-dk); stroke-width: 2.5; }
+.mk-hint .mk-chev { stroke: var(--btn-ink); stroke-width: 3; }
+.mk-hint .mk-ring-halo { stroke-width: 8; }
+/* on your own tile (Wait is the way out) the disc would hide you: a thick gold ring instead */
+.mk-wait.mk-hint .mk-ring { fill: none; stroke: var(--brass); stroke-width: 5; }
+/* Flicker Friday, lanterns dark after your next step: the light dims (hatch kept) and the lanterns go out */
+.dark-next .beam { opacity: .35; }
+.dark-next .l-walkers .lamp { fill: var(--floor); stroke: var(--muted); }
+.mk-x { stroke: var(--lamp-line); stroke-width: 4; stroke-linecap: round; fill: none; }
+.mk-x-halo { stroke: var(--floor); stroke-width: 8; stroke-linecap: round; fill: none; }
+.spot-x { stroke: var(--lamp-line); stroke-width: 4.5; stroke-linecap: round; fill: none; stroke-dasharray: 40; stroke-dashoffset: 40; animation: draw 90ms linear forwards; }
+.spot-x.s2 { animation-delay: 90ms; }
+.spot-x.halo { stroke: var(--floor); stroke-width: 9; }
+.spot-x.small { stroke-width: 4; stroke-dasharray: none; stroke-dashoffset: 0; animation: none; }
+.spot-x.halo.small { stroke-width: 8; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+/* the beam that saw you: its fill flashes to .9 for 80 ms, then back over 160 ms; its edge stays strong */
+.beam-flash { fill: var(--lamp); opacity: 0; animation: flash 240ms linear 1; }
+@keyframes flash { 0%, 33% { opacity: .9; } 100% { opacity: 0; } }
+.beam-edge { fill: none; stroke: var(--lamp-line); stroke-width: 3.5; }
+.fx-badge { fill: var(--surface); stroke: var(--lamp-line); stroke-width: 1.5; }
+.fx-num { font: 800 18px system-ui, sans-serif; fill: var(--text); text-anchor: middle; dominant-baseline: central; }
+.walker { transition: transform 140ms var(--ease) 30ms; }
+.player { transition: transform 140ms var(--ease); }
+.player.out { opacity: 0; transform-box: fill-box; transition: opacity 320ms linear; }
+.board-svg { transition: opacity 200ms linear; }
+.board-svg.escaped { opacity: .4; }
+.route { fill: none; stroke: var(--muted); stroke-width: 2.5; stroke-linejoin: round; }
+.route-tag { fill: var(--surface); stroke: var(--muted); stroke-width: 1.25; }
+.route-num { font: 700 12px system-ui, sans-serif; fill: var(--text); text-anchor: middle; dominant-baseline: central; }
+.arrowhead { fill: var(--muted); }
+.idle-pulse { fill: none; stroke: var(--brass); stroke-width: 3; opacity: 0; animation: idle 900ms var(--ease) 1; }
+@keyframes idle { 30% { opacity: 1; } 100% { opacity: 0; } }
+.ripple { fill: none; stroke: var(--brass); stroke-width: 2.5; animation: ripple 240ms var(--ease) forwards; }
+@keyframes ripple { from { r: 4; opacity: .8; } to { r: 28; opacity: 0; } }
+.board-svg.nudge { animation: nudge 120ms linear 1; }
+/* round 15, the feel layer: shards burst out of the tile on the gem, a catch and the escape; a catch shakes the board */
+.shard { transform-box: fill-box; transform-origin: center; animation: shard 700ms cubic-bezier(.15, .8, .3, 1) forwards; }
+.shard-gem { fill: var(--lamp); stroke: #FFE7A8; stroke-width: .8; }
+.shard-white { fill: #FFF6DD; stroke: var(--lamp); stroke-width: .8; }
+.shard-catch { fill: var(--danger); }
+.escape-ring { fill: none; stroke: var(--lamp); stroke-width: 4; animation: escring 700ms cubic-bezier(.15, .8, .3, 1) forwards; }
+@keyframes escring { from { r: 6; opacity: 1; } to { r: 64; opacity: 0; } }
+@keyframes shard { 0% { transform: translate(0, 0) scale(1.2); opacity: 1; } 100% { transform: translate(var(--dx), var(--dy)) scale(.3); opacity: 0; } }
+.board-svg.shake { animation: shake 260ms cubic-bezier(.36, .07, .19, .97) 1; }
+@keyframes shake { 15% { transform: translate(-5px, 1px); } 35% { transform: translate(5px, -1px); } 55% { transform: translate(-3px, 0); } 75% { transform: translate(2px, 0); } }
+@keyframes nudge { 25% { transform: translateX(2px); } 75% { transform: translateX(-2px); } }
+
+/* deterministic play (window.__game.skipAnimations) and reduced motion: states switch instantly */
+.no-anim *, .no-anim *::before, .no-anim *::after { transition: none !important; animation-duration: 1ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; }
+  .board-svg.nudge, .board-svg.shake, .shard, .ripple, .idle-pulse, .app.cta #breakIn, .gem.glint .gem-body, .beam-flash, .glow, .sparkle.on,
+  .end.rise, .door-arch.swing, .status.bubble { animation: none !important; }
+  .ripple, .beam-flash, .burst { display: none; }
+  .gem.pickup .gem-body { animation: none; transform: scale(0); }
+  .spot-x { animation: none; stroke-dashoffset: 0; }
+}
+
+/* expanded view (700 px): board left, column right */
+@media (min-width: 640px) {
+  .app { --board: min(448px, calc(100vh - 92px)); --mini: min(400px, calc(100vh - 198px)); padding: 8px 16px; }
+  .brand h1 { font-size: 26px; }
+  .stage { flex-direction: row; align-items: stretch; gap: 20px; }
+  .side { width: auto; flex: 1; min-width: 0; }
+  .legend { flex-direction: column; gap: 6px; }
+  .chip { flex: none; min-height: 36px; }
+  .chip-emb { display: block; margin-right: 6px; }
+  /* first screen: chips, the rule line, the twist and the Captain line, then Break in, centred next to the board */
+  [data-screen="attract"] .side { justify-content: center; }
+  .rule-top, [data-screen="attract"] .rule-top, [data-screen="loading"] .rule-top { display: none; }
+  .rule-side, .side .twist:not([hidden]) { display: block; }
+  .yday:not([hidden]) { display: block; }
+  .app.has-twist[data-screen="attract"] .strip { display: block; }
+  .app.has-twist[data-screen="attract"] .twist-top { display: none !important; }
+  .attract-ui { margin-top: 4px; }
+  .play-ui, .loading-ui, .error-ui { margin-top: auto; }
+  .end-head h2 { font-size: 32px; line-height: 38px; }
+  .end-head { text-align: left; }
+  .end-body { flex-direction: row; align-items: stretch; gap: 20px; }
+  .end-main { width: var(--mini); flex: none; }
+  .picker { width: 100%; }
+  .end-side { flex: 1; justify-content: flex-end; }
+  /* the picker takes the wider column */
+  .end.picking .end-main { width: auto; flex: 3 1 0; min-width: 0; }
+  .end.picking .end-side { flex: 2 1 0; }
+  .end .row { grid-auto-flow: row; }
+  .controls { grid-template-columns: 1fr; }
+  /* round 15: the wide column has room for the whole line (it was cut with an ellipsis at 700x900) */
+  .status-box { height: auto; min-height: 40px; }
+  .status { max-height: none; -webkit-line-clamp: 4; line-clamp: 4; }
+  .chip .nm::before { content: "u/"; }
+  .chip.night .nm::before, .chip.anon .nm::before { content: none; }
+}
+/* wide and short (700 × 300): chips in a row and the three controls side by side, so the column fits beside the
+   board (round 3: the chips sat on Undo and Wait, Restart was cut off) */
+@media (min-width: 640px) and (max-height: 420px) {
+  .legend { flex-direction: row; gap: 4px; }
+  .chip { flex: 1 1 0; min-height: 32px; }
+  .chip-emb { display: none; }
+  .controls { grid-template-columns: repeat(2, 1fr); }
+  .side { gap: 4px; }
+  /* the end card: the mini board sized to the height, the payoff line beside it, the buttons in a row */
+  .app { --mini: max(120px, calc(100vh - 168px)); }
+  .end-head h2 { font-size: 26px; line-height: 30px; }
+  .end-main { flex-direction: row; width: auto; flex: 1 1 0; min-width: 0; align-items: center; gap: 12px; }
+  .end-main .payoff { flex: 1; min-width: 0; text-align: left; justify-content: flex-start; }
+  .end .row { grid-auto-flow: column; }
+  .countdown { margin-bottom: 4px; }
+  /* picking: lines in 3 columns, Post with this card at the top of its column */
+  .lines { grid-template-columns: repeat(3, 1fr); }
+  .end.picking .end-side { justify-content: flex-start; }
+}
+/* the end card scrolls rather than clips on a very short or narrow frame (the picker at 320 × 480) */
+[data-screen="end"].app { overflow-y: auto; }
+/* 320 px: a 9-character handle still fits a chip whole */
+@media (max-width: 340px) {
+  /* the rule line and the chips wrap at 320 px: more chrome, so a short frame (320 × 480) keeps the footer (review round 4) */
+  .app { --chrome: 290px; }
+  .app.has-twist { --chrome: 302px; }
+  .app.door-top { --chrome: 306px; }
+  .app.door-top.has-twist { --chrome: 318px; }
+  .chip { font-size: 13px; }
+  .chip .nm { letter-spacing: -.03em; }
+}
+
+/* how to play: before the first move on a first visit, and from "?" */
+/* a full screen, not a pop-up that a stray tap skips; it closes only with Got it (or Escape) */
+.howto {
+  position: fixed; inset: 0; z-index: 20; display: flex; padding: 10px 12px; overflow-y: auto;
+  background: radial-gradient(120% 50% at 50% -10%, var(--page-glow), transparent 60%), var(--page);
+}
+.howto-card {
+  /* margin: auto centres it and, unlike centring, never cuts its top off on a short screen (320x480, round 6) */
+  margin: auto; width: min(100%, 420px); color: var(--text); padding: 4px 0 2px;
+  display: flex; flex-direction: column; gap: 8px; max-height: calc(100dvh - 20px); overflow-y: auto;
+}
+.howto-card h2 { font-size: 22px; font-weight: 800; text-align: center; letter-spacing: -.02em; }
+.howto-goal {
+  font-size: 16px; line-height: 21px; text-align: center; padding: 9px 12px; border-radius: 14px; font-weight: 600;
+  background: linear-gradient(180deg, var(--lamp-hi), var(--lamp)); color: var(--btn-ink);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .5) inset, 0 12px 26px -14px rgba(245, 160, 40, .8);
+}
+.howto-goal b { font-weight: 850; }
+.howto-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.howto-list li {
+  display: grid; grid-template-columns: 32px 1fr; gap: 10px; align-items: start; font-size: 14px; line-height: 18.5px;
+  padding: 8px 10px 8px 8px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--elev);
+}
+.howto-list svg { width: 32px; height: 32px; fill: none; padding: 3px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--line); }
+.howto-list b { font-weight: 750; }
+.ht-gem { fill: var(--brass); stroke: var(--brass-dk); stroke-width: 2; stroke-linejoin: round; }
+.ht-line { stroke: var(--text); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.ht-dash { stroke-dasharray: 3 3; }
+.ht-light { fill: var(--lamp); opacity: .55; }
+.ht-x { stroke: var(--danger); stroke-width: 4; stroke-linecap: round; }
+.ht-xt { color: var(--lamp-line); }
+.ht-guide { color: var(--guide-ink); }
+.howto-daily { font-size: 14px; color: var(--muted); text-align: center; line-height: 18px; }
+.howto-row { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; margin-top: 2px; }
+.link-btn { background: none; border: 0; padding: 0 0 0 6px; font-size: 14px; color: var(--text); text-decoration: underline; cursor: pointer; min-height: 24px; }
+.link-btn:focus-visible { outline: 2.5px solid var(--lamp); outline-offset: 2px; }
+@media (max-height: 640px) {
+  .howto-card { padding: 2px 0; gap: 6px; }
+  .howto-goal { font-size: 15px; line-height: 19px; padding: 7px 10px; }
+  .howto-daily { font-size: 13px; line-height: 16px; }
+  .howto-card h2 { font-size: 19px; }
+  .howto-list { gap: 5px; }
+  .howto-list li { font-size: 13.5px; line-height: 17.5px; grid-template-columns: 30px 1fr; gap: 8px; padding: 7px 10px 7px 8px; }
+  .howto-list svg { width: 30px; height: 30px; padding: 3px; }
+  .howto-row .btn { min-height: 44px; }
+}
+.daily-cue { color: var(--muted); }
+/* round 7: on a very short frame the end card's day link would fall off the bottom; the landing and "?" keep it */
+@media (max-height: 500px) { [data-screen="end"] #dayLink { display: none; } }

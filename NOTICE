@@ -1,0 +1,80 @@
+# NOTICE
+
+Turncoat
+Copyright (c) 2026 Sweekly Apps LLC. Released under the MIT License (see LICENSE).
+
+Built with AI coding assistance. Third-party open-source components are listed in NOTICE under their own licences; all other rights in the submission, to the extent they exist, are held by Sweekly Apps LLC.
+
+## Third-party components
+
+The app's production dependencies are listed below: Reddit's Devvit SDK and the packages it depends on. Each is used under its own licence, and the full licence text ships in each package's directory under `node_modules/<name>/`. Build tools (Vite, TypeScript 7 and Node type definitions) are development dependencies and do not ship in the app. The list comes from `bash dev/licence-scan.sh` (`npm ls --omit=dev`), run 14 Nov 2026 on the current dependency tree, which fails on any licence that is not permissive.
+
+Licences found: BSD-3-Clause (27), MIT (20), ISC (8), Apache-2.0 (5), Apache-2.0 AND BSD-3-Clause (2), 0BSD (1).
+
+Apache-2.0 components and their notices: `typescript@3.9.10` is a dependency of `@protobuf-ts/plugin-framework`, which the Devvit client SDK pulls in (`@devvit/web` → `@devvit/client` → `@devvit/protos` → `twirp-ts`); it is installed at `node_modules/@protobuf-ts/plugin-framework/node_modules/typescript/` and ships `CopyrightNotice.txt` and `ThirdPartyNoticeText.txt`, which apply to it. `long`, `rxjs`, `ts-poet`, `web-vitals` and `@protobuf-ts/*` ship no NOTICE file.
+
+| Package | Version | Licence |
+| --- | --- | --- |
+| @devvit/cache | 0.15.3 | BSD-3-Clause |
+| @devvit/client | 0.15.3 | BSD-3-Clause |
+| @devvit/external-endpoints | 0.15.3 | BSD-3-Clause |
+| @devvit/media | 0.15.3 | BSD-3-Clause |
+| @devvit/notifications | 0.15.3 | BSD-3-Clause |
+| @devvit/payments | 0.15.3 | BSD-3-Clause |
+| @devvit/protos | 0.15.3 | BSD-3-Clause |
+| @devvit/realtime | 0.15.3 | BSD-3-Clause |
+| @devvit/reddit | 0.15.3 | BSD-3-Clause |
+| @devvit/redis | 0.15.3 | BSD-3-Clause |
+| @devvit/scheduler | 0.15.3 | BSD-3-Clause |
+| @devvit/server | 0.15.3 | BSD-3-Clause |
+| @devvit/settings | 0.15.3 | BSD-3-Clause |
+| @devvit/shared | 0.15.3 | BSD-3-Clause |
+| @devvit/shared-types | 0.15.3 | BSD-3-Clause |
+| @devvit/web | 0.15.3 | BSD-3-Clause |
+| @devvit/web-view-scripts | 0.15.3 | BSD-3-Clause |
+| @protobuf-ts/plugin-framework | 2.11.0 | (Apache-2.0 AND BSD-3-Clause) |
+| @protobuf-ts/runtime | 2.11.1 | (Apache-2.0 AND BSD-3-Clause) |
+| @protobufjs/aspromise | 1.1.2 | BSD-3-Clause |
+| @protobufjs/base64 | 1.1.2 | BSD-3-Clause |
+| @protobufjs/codegen | 2.0.5 | BSD-3-Clause |
+| @protobufjs/eventemitter | 1.1.1 | BSD-3-Clause |
+| @protobufjs/fetch | 1.1.1 | BSD-3-Clause |
+| @protobufjs/float | 1.0.2 | BSD-3-Clause |
+| @protobufjs/path | 1.1.2 | BSD-3-Clause |
+| @protobufjs/pool | 1.1.0 | BSD-3-Clause |
+| @protobufjs/utf8 | 1.1.2 | BSD-3-Clause |
+| @types/node | 22.20.5 | MIT |
+| balanced-match | 1.0.2 | MIT |
+| brace-expansion | 1.1.22 | MIT |
+| camel-case | 4.1.2 | MIT |
+| commander | 6.2.1 | MIT |
+| concat-map | 0.0.1 | MIT |
+| dot-object | 2.1.5 | MIT |
+| fs.realpath | 1.0.0 | ISC |
+| glob | 7.2.3 | ISC |
+| html-to-image | 1.11.13 | MIT |
+| inflight | 1.0.6 | ISC |
+| inherits | 2.0.4 | ISC |
+| jsonschema | 1.4.1 | MIT |
+| jwt-decode | 4.0.0 | MIT |
+| lodash | 4.18.1 | MIT |
+| long | 5.3.2 | Apache-2.0 |
+| lower-case | 2.0.2 | MIT |
+| minimatch | 3.1.5 | ISC |
+| no-case | 3.0.4 | MIT |
+| once | 1.4.0 | ISC |
+| pascal-case | 3.1.2 | MIT |
+| path-is-absolute | 1.0.1 | MIT |
+| path-to-regexp | 6.3.0 | MIT |
+| prettier | 2.8.8 | MIT |
+| protobufjs | 7.6.5 | BSD-3-Clause |
+| rxjs | 7.8.1 | Apache-2.0 |
+| ts-poet | 4.15.0 | Apache-2.0 |
+| tslib | 2.9.1 | 0BSD |
+| twirp-ts | 2.5.0 | MIT |
+| typescript | 3.9.10 | Apache-2.0 |
+| undici-types | 6.21.0 | MIT |
+| uuid | 14.0.0 | MIT |
+| web-vitals | 4.2.4 | Apache-2.0 |
+| wrappy | 1.0.2 | ISC |
+| yaml | 1.10.3 | ISC |

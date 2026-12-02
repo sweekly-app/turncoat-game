@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- Turncoat app icon. Palette (art.md): page #0E1626, chalk #EAE6DA, muted #A9B3C7, lamp/brass #F2B544/#D9A441. -->
+  <defs>
+    <clipPath id="tile">
+      <rect width="1024" height="1024" rx="225" ry="225"/>
+    </clipPath>
+    <pattern id="hatch" width="40" height="40" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect x="0" y="0" width="11" height="40" fill="#A9B3C7"/>
+    </pattern>
+    <linearGradient id="beam" gradientUnits="userSpaceOnUse" x1="960" y1="70" x2="774" y2="205">
+      <stop offset="0" stop-color="#F2B544" stop-opacity="0.95"/>
+      <stop offset="1" stop-color="#F2B544" stop-opacity="0.4"/>
+    </linearGradient>
+  </defs>
+  <g clip-path="url(#tile)">
+    <!-- page -->
+    <rect width="1024" height="1024" fill="#0E1626"/>
+    <!-- two floor-plan grid lines -->
+    <g stroke="#A9B3C7" stroke-opacity="0.35" stroke-width="8" fill="none">
+      <path d="M918 380V1024"/>
+      <path d="M440 880H1024"/>
+    </g>
+    <!-- hatched wall corner, bottom left (poche) -->
+    <path d="M-20 600H150V880H440V1044H-20Z" fill="#A9B3C7" fill-opacity="0.16"/>
+    <path d="M-20 600H150V880H440V1044H-20Z" fill="url(#hatch)" fill-opacity="0.55"/>
+    <path d="M-20 600H150V880H440V1044" fill="none" stroke="#A9B3C7" stroke-width="12" stroke-linejoin="miter"/>
+    <!-- lantern beam wedge from the top right; ends one tile short of the figure -->
+    <path d="M1080 -20L726.0 118.2A380 380 0 0 0 842.5 276.6Z" fill="url(#beam)"/>
+    <!-- the echo: hollow dashed keyhole, offset up-left -->
+    <g fill="#0E1626" stroke="#A9B3C7" stroke-width="22" stroke-dasharray="54 34" stroke-linejoin="round">
+      <path d="M350 475H566L638 727H278Z"/>
+      <circle cx="458" cy="295" r="162"/>
+    </g>
+    <!-- the player: solid chalk keyhole -->
+    <g fill="#EAE6DA">
+      <path d="M432 557H648L720 809H360Z"/>
+      <circle cx="540" cy="377" r="162"/>
+    </g>
+    <!-- brass gem in the body -->
+    <path d="M515 630H565L600 665V715L565 750H515L480 715V665Z" fill="#D9A441" stroke="#0E1626" stroke-width="10" stroke-linejoin="round"/>
+    <path d="M506 660H534L506 688Z" fill="#EAE6DA"/>
+  </g>
+</svg>
